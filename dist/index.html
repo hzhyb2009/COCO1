@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小胡可文大冒险：自走棋传说</title>
+    <!-- Using Tailwind CDN for simplicity in this setup -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+      body {
+        font-family: 'Noto Sans SC', sans-serif;
+        background-color: #1a1a2e;
+        color: #e0e0e0;
+        overflow: hidden;
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #16213e;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #0f3460;
+        border-radius: 4px;
+      }
+      .animate-damage {
+        animation: floatUp 1s ease-out forwards;
+      }
+      @keyframes floatUp {
+        0% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-20px); }
+      }
+      /* Battle Animations */
+      @keyframes attack {
+        0% { transform: scale(1) rotate(0deg); }
+        25% { transform: scale(1.1) rotate(-10deg); }
+        50% { transform: scale(1.2) rotate(10deg) translate(5px, -5px); }
+        100% { transform: scale(1) rotate(0deg); }
+      }
+      @keyframes hit {
+        0% { transform: translate(0); filter: brightness(1); }
+        20% { transform: translate(-4px, 4px); filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(3); }
+        40% { transform: translate(4px, -4px); }
+        60% { transform: translate(-4px, 4px); }
+        80% { transform: translate(4px, -4px); }
+        100% { transform: translate(0); filter: brightness(1); }
+      }
+      .animate-attack {
+        animation: attack 0.4s ease-in-out;
+      }
+      .animate-hit {
+        animation: hit 0.4s ease-in-out;
+      }
+      /* Unit Lifecycle Animations */
+      @keyframes collapse {
+        0% { opacity: 1; transform: rotateX(-25deg) translateY(-15%) scale(1.2); }
+        50% { opacity: 0.8; transform: rotateX(-60deg) translateY(10%) scale(1); filter: grayscale(100%); }
+        100% { opacity: 0.4; transform: rotateX(-80deg) translateY(20%) scale(0.8); filter: grayscale(100%) brightness(0.5); }
+      }
+      .animate-collapse {
+        animation: collapse 1s forwards;
+      }
+      @keyframes cheer {
+        0%, 100% { transform: rotateX(-25deg) translateY(-15%) scale(1.2); }
+        50% { transform: rotateX(-25deg) translateY(-40%) scale(1.2); }
+      }
+      .animate-cheer {
+        animation: cheer 0.6s ease-in-out infinite;
+      }
+      /* Board FX */
+      @keyframes boardShake {
+        0%, 100% { transform: rotateX(25deg) scale(0.9) translate(0, 0); }
+        25% { transform: rotateX(25deg) scale(0.9) translate(-5px, 5px); }
+        75% { transform: rotateX(25deg) scale(0.9) translate(5px, -5px); }
+      }
+      .animate-board-shake {
+        animation: boardShake 0.3s ease-in-out;
+      }
+      @keyframes boardFlash {
+        0% { filter: brightness(1); }
+        10% { filter: brightness(1.5) contrast(1.2); }
+        100% { filter: brightness(1); }
+      }
+      .animate-board-flash {
+        animation: boardFlash 0.3s ease-out;
+      }
+      /* Low HP Pulse */
+      @keyframes dangerPulse {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      }
+      .animate-danger-pulse {
+        animation: dangerPulse 1.5s infinite;
+      }
+      /* Ending & Intro Animations */
+      @keyframes floatHeart {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        20% { opacity: 0.8; }
+        80% { opacity: 0.8; }
+        100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+      }
+      .animate-float-heart {
+        animation: floatHeart 4s linear infinite;
+      }
+      @keyframes gentlePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      .animate-gentle-pulse {
+        animation: gentlePulse 3s ease-in-out infinite;
+      }
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+      /* Shake animation for Defeat */
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+      }
+      .animate-shake {
+        animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both;
+      }
+      /* Weather Animations */
+      @keyframes snow {
+        0% { transform: translateY(-10px) translateX(-5px); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translateY(100vh) translateX(5px); opacity: 0; }
+      }
+      @keyframes rain {
+        0% { transform: translateY(-100px); opacity: 0; }
+        30% { opacity: 1; }
+        100% { transform: translateY(100vh); opacity: 0.5; }
+      }
+      @keyframes breeze {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        50% { opacity: 0.6; }
+        100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+      }
+      .animate-snow { animation: snow 5s linear infinite; }
+      .animate-rain { animation: rain 0.8s linear infinite; }
+      .animate-breeze { animation: breeze 6s ease-in-out infinite; }
+    </style>
+
+<link rel="stylesheet" href="/index.css">
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-CKTzSW-m.js"></script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
