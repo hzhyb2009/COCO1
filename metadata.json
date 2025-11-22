@@ -1,0 +1,5 @@
+{
+  "name": "小胡可文大冒险：自走棋传说",
+  "description": "一款基于React的RPG自走棋游戏。主角小胡和可文必须组建队伍，运用策略与羁绊，战胜包括TC、诸葛亮在内的强大Boss。游戏包含自动战斗系统、商店招募机制以及由Gemini驱动的动态剧情对话。",
+  "requestFramePermissions": []
+}
